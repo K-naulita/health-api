@@ -5,6 +5,25 @@
 # Penugasan 1 Netics 2026
 Pada tugas ini dilakukan pembuatan REST API sederhana menggunakan Flask sebagai layanan utama. Selanjutnya, aplikasi dikemas ke dalam container menggunakan Docker. Aplikasi kemudian dideploy ke VPS publik menggunakan layanan Microsoft Azure agar dapat diakses melalui internet. Untuk mengatur akses, digunakan Nginx sebagai reverse proxy dengan port 5000. Proses konfigurasi server diotomatisasi menggunakan Ansible guna meningkatkan efisiensi dan konsistensi. Terakhir, diterapkan mekanisme CI/CD menggunakan GitHub Actions sehingga setiap perubahan kode yang dikirim ke repository dapat langsung terdeploy secara otomatis ke VPS.
 
+## Diagram Alur
+
+```mermaid
+flowchart TB
+  dev["Developer"] -->|"git push ke main"| repo["Repository GitHub"]
+  repo -->|"memicu workflow"| gha["GitHub Actions"]
+  ans["Ansible di komputer lokal<br/>(nginx.yml)"]
+  user["Pengguna"]
+  subgraph vps["VPS Microsoft Azure"]
+    nginx["Nginx<br/>reverse proxy :8080"]
+    api["Container Docker 'api'<br/>Flask :5000, GET /health"]
+    nginx -->|"proxy_pass"| api
+  end
+  gha -->|"SSH: clone, build,<br/>jalankan container"| api
+  ans -->|"SSH: pasang dan<br/>atur Nginx"| nginx
+  user -->|"HTTP :8080"| nginx
+  user -.->|"HTTP :5000<br/>(langsung)"| api
+```
+
 # API Endpoint
 ### 1. Membuat Project
 Langkah pertama adalah membuat folder project sebagai tempat penyimpanan seluruh file aplikasi.
